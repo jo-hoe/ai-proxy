@@ -20,7 +20,7 @@ their base URL.
 - Models: `GET /anthropic/v1/models`
 - Messages: `POST /anthropic/v1/messages`
 
-### Models (as of 2026-11-11)
+### Models (as of 2026-11-28)
 
 | Model ID |
 |---|
@@ -41,7 +41,7 @@ Native OpenAI API. Point OpenAI SDKs at `$BASE/openai/v1` as their base URL.
 - Chat: `POST /openai/v1/chat/completions`
 - Embeddings: `POST /openai/v1/embeddings`
 
-### Models (as of 2026-11-11)
+### Models (as of 2026-11-28)
 
 | Model ID |
 |---|
@@ -69,7 +69,7 @@ Native Google Generative Language API. Note the version is `v1beta`, not `v1`.
 - Token count: `POST /gemini/v1beta/models/<model>:countTokens`
 - Embed: `POST /gemini/v1beta/models/<model>:embedContent`
 
-### Models (as of 2026-11-11)
+### Models (as of 2026-11-28)
 
 | Model ID |
 |---|
