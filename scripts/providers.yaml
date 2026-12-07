@@ -52,6 +52,37 @@ providers:
       - "Generate: `POST /gemini/v1beta/models/<model>:generateContent`"
       - "Token count: `POST /gemini/v1beta/models/<model>:countTokens`"
       - "Embed: `POST /gemini/v1beta/models/<model>:embedContent`"
+  - name: Perplexity
+    slug: perplexity
+    path: /litellm/v1/models
+    format: openai
+    match:
+      - sonar
+    heading: "Perplexity — `/litellm/v1/...`"
+    description: |
+      Perplexity Sonar models provide web-search-augmented responses with source
+      citations. They are served through the LiteLLM endpoint; there is no
+      dedicated `/perplexity/` route. Citations are returned in an
+      `extensions.citations[]` field on each message.
+    endpoints:
+      - "Models: `GET /litellm/v1/models`"
+      - "Chat: `POST /litellm/v1/chat/completions`"
+  - name: LiteLLM
+    slug: litellm
+    path: /litellm/v1/models
+    format: openai
+    no_table: true
+    heading: "LiteLLM (unified) — `/litellm/v1/...`"
+    description: |
+      Unified OpenAI-compatible endpoint. A single base URL serves every model
+      listed above — Anthropic, OpenAI, Gemini and Perplexity — so any
+      OpenAI-compatible tool can reach them by pointing at `$BASE/litellm/v1`
+      and switching the `model` field. `GET /litellm/v1/models` returns the full
+      combined list.
+    endpoints:
+      - "Models: `GET /litellm/v1/models`"
+      - "Chat: `POST /litellm/v1/chat/completions`"
+      - "Embeddings: `POST /litellm/v1/embeddings`"
 
 footer: |
   ## Refreshing this document
@@ -62,26 +93,3 @@ footer: |
   ```bash
   make generate-docs
   ```
-
-# Vendor prefixes probed only for existence (200 vs 404). The upstream has no
-# cross-provider catalogue endpoint, so unknown vendors cannot be enumerated —
-# this list is how we notice one appearing. Any candidate that starts returning a
-# 2xx is flagged so a human can add it to `providers` above (with a parser).
-candidates:
-  - azure
-  - bedrock
-  - vertex
-  - mistral
-  - cohere
-  - meta
-  - ai21
-  - alephalpha
-  - nvidia
-  - watsonx
-  - deepseek
-  - xai
-  - databricks
-  - fireworks
-  - groq
-  - together
-  - perplexity
