@@ -28,6 +28,14 @@ type Provider struct {
 	Heading     string   `yaml:"heading"`
 	Description string   `yaml:"description"`
 	Endpoints   []string `yaml:"endpoints"`
+	// NoTable renders the prose and endpoints but no model table. Used for the
+	// LiteLLM endpoint, whose catalogue is just the union of the other providers.
+	NoTable bool `yaml:"no_table"`
+	// Match, when set, keeps only models whose ID begins with one of these
+	// prefixes. Used for Perplexity, whose models are listed by the upstream only
+	// in the LiteLLM /models response (there is no /perplexity/ route), so we
+	// document the Sonar IDs that response actually advertises.
+	Match []string `yaml:"match"`
 }
 
 // Config is scripts/providers.yaml.
@@ -88,10 +96,12 @@ func run(args []string, stdout io.Writer) error {
 		if err != nil {
 			return fmt.Errorf("provider %s: %w", p.Name, err)
 		}
-		data.Sections = append(data.Sections, section{
-			Provider: p,
-			Table:    renderTable(models),
-		})
+
+		sec := section{Provider: p}
+		if !p.NoTable {
+			sec.Table = renderTable(filterMatch(models, p.Match))
+		}
+		data.Sections = append(data.Sections, sec)
 	}
 
 	live := probeCandidates(client, *base, cfg.Candidates)
@@ -231,6 +241,24 @@ func parseModels(format string, body []byte) ([]Model, error) {
 	}
 }
 
+// filterMatch returns the models whose ID begins with one of the given
+// prefixes, preserving order. An empty prefix list keeps every model.
+func filterMatch(models []Model, prefixes []string) []Model {
+	if len(prefixes) == 0 {
+		return models
+	}
+	out := make([]Model, 0, len(models))
+	for _, m := range models {
+		for _, pre := range prefixes {
+			if strings.HasPrefix(m.ID, pre) {
+				out = append(out, m)
+				break
+			}
+		}
+	}
+	return out
+}
+
 // renderTable produces a single-column markdown table of model IDs.
 func renderTable(models []Model) string {
 	var b strings.Builder
@@ -246,16 +274,18 @@ func renderTable(models []Model) string {
 const docTmpl = `# API surface
 
 {{ .Intro }}
+
+_Model lists below are as of {{ .Date }}._
 {{ range .Sections }}
 ## {{ .Provider.Heading }}
 
 {{ .Provider.Description }}
 {{ range .Provider.Endpoints }}- {{ . }}
-{{ end }}
-### Models (as of {{ $.Date }})
+{{ end }}{{ if not .Provider.NoTable }}
+### Models
 
-{{ .Table }}{{ end }}
-## Providers not currently exposed
+{{ .Table }}{{ end }}{{ end }}
+{{ if .NotExposed }}## Providers not currently exposed
 
 The following vendor prefixes returned a non-2xx status at generation time and
 are not documented above. If one starts responding, it is added automatically on
@@ -263,7 +293,7 @@ the next ` + "`make generate-docs`" + `:
 
 {{ range .NotExposed }}- ` + "`{{ . }}`" + `
 {{ end }}
-{{ .Footer }}
+{{ end }}{{ .Footer }}
 `
 
 func renderDoc(data docData) (string, error) {
