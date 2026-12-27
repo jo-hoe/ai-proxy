@@ -16,12 +16,12 @@ type proxyConfig struct {
 
 // parseConfigFile reads the proxy port from a config.yaml path.
 func parseConfigFile(path string) (*proxyConfig, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // G304: dev-tool config path, not user input
 	if err != nil {
 		return nil, err
 	}
 	cfg := &proxyConfig{}
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		k, v, ok := strings.Cut(strings.TrimSpace(line), ":")
 		if !ok {
 			continue

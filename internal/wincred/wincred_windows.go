@@ -47,10 +47,10 @@ func (WindowsStore) FindByPrefix(prefix string) ([]Credential, error) {
 	var credArrayPtr *[1 << 16]*credentialW
 
 	r, _, e := procCredEnum.Call(
-		uintptr(unsafe.Pointer(prefixPtr)),
+		uintptr(unsafe.Pointer(prefixPtr)), //nolint:gosec // G103: unsafe.Pointer required for the Win32 CredEnumerateW syscall
 		0,
-		uintptr(unsafe.Pointer(&count)),
-		uintptr(unsafe.Pointer(&credArrayPtr)),
+		uintptr(unsafe.Pointer(&count)),        //nolint:gosec // G103: unsafe.Pointer required for the Win32 CredEnumerateW syscall
+		uintptr(unsafe.Pointer(&credArrayPtr)), //nolint:gosec // G103: unsafe.Pointer required for the Win32 CredEnumerateW syscall
 	)
 	if r == 0 {
 		if errors.Is(e, syscall.ERROR_NOT_FOUND) {
@@ -58,16 +58,16 @@ func (WindowsStore) FindByPrefix(prefix string) ([]Credential, error) {
 		}
 		return nil, fmt.Errorf("wincred: CredEnumerateW: %w", e)
 	}
-	defer func() { _, _, _ = procCredFree.Call(uintptr(unsafe.Pointer(credArrayPtr))) }()
+	defer func() { _, _, _ = procCredFree.Call(uintptr(unsafe.Pointer(credArrayPtr))) }() //nolint:gosec // G103: unsafe.Pointer required to free the Win32-allocated credential array
 
 	results := make([]Credential, 0, count)
 	for _, cred := range credArrayPtr[:count] {
 		target := syscall.UTF16ToString(
-			(*[1 << 14]uint16)(unsafe.Pointer(cred.TargetName))[:],
+			(*[1 << 14]uint16)(unsafe.Pointer(cred.TargetName))[:], //nolint:gosec // G103: unsafe.Pointer required to read the Win32 credential struct
 		)
 		token := ""
 		if cred.CredentialBlobSize > 0 {
-			token = string((*[1 << 20]byte)(unsafe.Pointer(cred.CredentialBlob))[:cred.CredentialBlobSize])
+			token = string((*[1 << 20]byte)(unsafe.Pointer(cred.CredentialBlob))[:cred.CredentialBlobSize]) //nolint:gosec // G103: unsafe.Pointer required to read the Win32 credential blob
 		}
 		results = append(results, Credential{Target: target, Token: token})
 	}

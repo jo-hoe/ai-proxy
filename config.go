@@ -32,7 +32,7 @@ type ProxyConfig struct {
 // Only the keys used by this application are extracted; an external YAML
 // library is intentionally avoided to keep the binary dependency-free.
 func LoadConfig(path string) (*Config, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // G304: config path comes from trusted startup flags, not user input
 	if err != nil {
 		return nil, fmt.Errorf("config: read %s: %w", path, err)
 	}
@@ -41,7 +41,7 @@ func LoadConfig(path string) (*Config, error) {
 
 func parseConfig(src string) (*Config, error) {
 	flat := make(map[string]string)
-	for _, line := range strings.Split(src, "\n") {
+	for line := range strings.SplitSeq(src, "\n") {
 		line = strings.TrimSpace(line)
 		k, v, ok := cutKV(line)
 		if !ok || v == "" {

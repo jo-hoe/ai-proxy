@@ -30,16 +30,17 @@ linters:
       scope: declarations
     exhaustive:
       default-signifies-exhaustive: true
-    gosec:
-      excludes:
-        - G101  # "hardcoded credentials" — these are file paths, not secrets
-        - G103  # unsafe calls — required for Win32 syscall layer
-        - G204  # subprocess with variable — docker CLI calls are intentional
-        - G304  # file inclusion via variable — paths come from trusted config
-        - G306  # WriteFile permissions — 0644 is intentional for chart files
-        - G703  # path traversal — paths come from trusted config
-        - G302  # file permissions — 0755 is intentional for executables
-        - G704  # SSRF — OIDC endpoint comes from trusted config
+    # gosec runs with no rule-wide excludes. The handful of genuinely
+    # unavoidable findings (unsafe syscalls, trusted-config file reads,
+    # intentional docker CLI calls) are suppressed inline with
+    # `//nolint:gosec // Gxxx: reason` so each rule stays active for new code.
+  exclusions:
+    rules:
+      # G304 on test files is noise: tests read paths they create themselves.
+      - path: _test\.go
+        linters:
+          - gosec
+        text: "G304"
 
 formatters:
   enable:

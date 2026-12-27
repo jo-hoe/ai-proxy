@@ -24,7 +24,7 @@ const (
 	defaultContainer = "proxy"
 	defaultArchive   = "proxy-linux.amd64.tar.gz"
 	defaultBinary    = "proxy"
-	tokenSecretPath  = "/run/secrets/refresh-token"
+	tokenSecretPath  = "/run/secrets/refresh-token" //nolint:gosec // G101: file path, not a credential
 )
 
 // options holds all parsed CLI options for the run command.
@@ -156,7 +156,7 @@ func ensureBinary(dir string) error {
 
 // extractFromTar extracts a single named file from a .tar.gz archive.
 func extractFromTar(archivePath, entryName, destPath string) error {
-	f, err := os.Open(archivePath)
+	f, err := os.Open(archivePath) //nolint:gosec // G304: archive path is built from the tool's own constants, not user input
 	if err != nil {
 		return fmt.Errorf("open archive %s: %w", archivePath, err)
 	}
@@ -180,7 +180,7 @@ func extractFromTar(archivePath, entryName, destPath string) error {
 		if filepath.Base(hdr.Name) != entryName {
 			continue
 		}
-		out, err := os.OpenFile(destPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0755)
+		out, err := os.OpenFile(destPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0755) //nolint:gosec // G304/G302: fixed dest path; 0755 needed for the extracted executable
 		if err != nil {
 			return fmt.Errorf("create binary: %w", err)
 		}
@@ -217,24 +217,24 @@ func dockerRun(opts *options, tokenWinPath string) error {
 }
 
 func dockerLogs(container string) {
-	out, err := exec.CommandContext(context.Background(), "docker", "logs", "--tail", "8", container).CombinedOutput()
+	out, err := exec.CommandContext(context.Background(), "docker", "logs", "--tail", "8", container).CombinedOutput() //nolint:gosec // G204: fixed docker subcommand; only the container name varies
 	if err == nil {
 		fmt.Print(string(out))
 	}
 }
 
 func imageExists(image string) bool {
-	err := exec.CommandContext(context.Background(), "docker", "image", "inspect", image).Run()
+	err := exec.CommandContext(context.Background(), "docker", "image", "inspect", image).Run() //nolint:gosec // G204: fixed docker subcommand; only the image name varies
 	return err == nil
 }
 
 func containerExists(container string) bool {
-	err := exec.CommandContext(context.Background(), "docker", "inspect", container).Run()
+	err := exec.CommandContext(context.Background(), "docker", "inspect", container).Run() //nolint:gosec // G204: fixed docker subcommand; only the container name varies
 	return err == nil
 }
 
 func runCmd(name string, args ...string) error {
-	cmd := exec.CommandContext(context.Background(), name, args...)
+	cmd := exec.CommandContext(context.Background(), name, args...) //nolint:gosec // G204: only ever invoked with the literal "docker" command from this package
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
