@@ -20,7 +20,7 @@ import (
 // Standard in-cluster ServiceAccount paths, mounted by kubelet.
 // Overridable via variables below for testing.
 const (
-	defaultSAToken     = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+	defaultSAToken     = "/var/run/secrets/kubernetes.io/serviceaccount/token" //nolint:gosec // G101: file path, not a credential
 	defaultSACA        = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
 	defaultSANamespace = "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
 	defaultAPIServer   = "https://kubernetes.default.svc"

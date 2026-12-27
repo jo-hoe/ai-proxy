@@ -10,9 +10,9 @@ import (
 
 // Default secret file paths. Overridable via variables below for testing.
 const (
-	defaultSecretEndpoint = "/run/secrets/oidc-endpoint"
-	defaultSecretClientID = "/run/secrets/oidc-client-id"
-	defaultSecretToken    = "/run/secrets/refresh-token"
+	defaultSecretEndpoint = "/run/secrets/oidc-endpoint"  //nolint:gosec // G101: file path, not a credential
+	defaultSecretClientID = "/run/secrets/oidc-client-id" //nolint:gosec // G101: file path, not a credential
+	defaultSecretToken    = "/run/secrets/refresh-token"  //nolint:gosec // G101: file path, not a credential
 )
 
 // Mutable path variables — tests override these to point at temp files.
@@ -56,7 +56,7 @@ func readSecretFiles() (endpoint, clientID, token, missing string) {
 }
 
 func readSecret(path string) string {
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(path) //nolint:gosec // G304: path is a fixed secret-mount location, not user input
 	if err != nil {
 		if !errors.Is(err, os.ErrNotExist) && !isDirectory(err) {
 			slog.Warn("startup: could not read secret file", "path", path, "err", err)

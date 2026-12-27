@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 )
 
 // semverRe validates the version argument to -set.
@@ -86,7 +87,7 @@ func runCheck(root string, stdout io.Writer) error {
 		}
 	}
 	if len(mismatches) > 0 {
-		return fmt.Errorf("client version drift (source of truth config.go = %q):\n%s\nrun: go run ./cmd/client-version -set %s", want, join(mismatches), want)
+		return fmt.Errorf("client version drift (source of truth config.go = %q):\n%s\nrun: go run ./cmd/client-version -set %s", want, strings.Join(mismatches, "\n"), want)
 	}
 	_, _ = fmt.Fprintf(stdout, "client version consistent: %s\n", want)
 	return nil
@@ -111,7 +112,7 @@ func runSet(root, version string, stdout io.Writer) error {
 
 func readVersion(root string, s site) (string, error) {
 	full := filepath.Join(root, s.path)
-	data, err := os.ReadFile(full)
+	data, err := os.ReadFile(full) //nolint:gosec // G304: path derived from the tool's own repo-root walk, not user input
 	if err != nil {
 		return "", fmt.Errorf("read %s: %w", s.path, err)
 	}
@@ -126,7 +127,7 @@ func readVersion(root string, s site) (string, error) {
 // line (and the file's line endings) untouched. Returns whether it changed.
 func writeVersion(root string, s site, version string) (changed bool, old string, err error) {
 	full := filepath.Join(root, s.path)
-	data, err := os.ReadFile(full)
+	data, err := os.ReadFile(full) //nolint:gosec // G304: path derived from the tool's own repo-root walk, not user input
 	if err != nil {
 		return false, "", fmt.Errorf("read %s: %w", s.path, err)
 	}
@@ -143,7 +144,7 @@ func writeVersion(root string, s site, version string) (changed bool, old string
 	out = append(out, data[:loc[2]]...)
 	out = append(out, version...)
 	out = append(out, data[loc[3]:]...)
-	if err := os.WriteFile(full, out, 0o644); err != nil {
+	if err := os.WriteFile(full, out, 0o644); err != nil { //nolint:gosec // G306: rewrites tracked repo source files, which are world-readable by design
 		return false, "", fmt.Errorf("write %s: %w", s.path, err)
 	}
 	return true, old, nil
@@ -166,15 +167,4 @@ func repoRoot() (string, error) {
 		}
 		dir = parent
 	}
-}
-
-func join(lines []string) string {
-	out := ""
-	for i, l := range lines {
-		if i > 0 {
-			out += "\n"
-		}
-		out += l
-	}
-	return out
 }

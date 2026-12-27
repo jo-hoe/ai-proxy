@@ -87,7 +87,7 @@ func selectCredential(creds []wincred.Credential) (wincred.Credential, error) {
 
 // writeTokenFile writes token to path with owner-only permissions.
 func writeTokenFile(path, token string) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600) //nolint:gosec // G304: output path comes from the user's own CLI flag
 	if err != nil {
 		return fmt.Errorf("create token file: %w", err)
 	}

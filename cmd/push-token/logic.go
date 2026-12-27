@@ -16,7 +16,7 @@ import (
 )
 
 const defaultManagementURL = "http://localhost:7656/token"
-const defaultTokenPath = "oauth2/token"
+const defaultTokenPath = "oauth2/token" //nolint:gosec // G101: URL path segment, not a credential
 
 func run(args []string, store wincred.Store) error {
 	fs := flag.NewFlagSet("push-token", flag.ContinueOnError)

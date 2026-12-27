@@ -47,12 +47,12 @@ func (c *OIDCClient) Exchange(endpoint, clientID, refreshToken string) (*TokenRe
 		"client_id":     {clientID},
 		"refresh_token": {refreshToken},
 	}
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, endpoint, strings.NewReader(body.Encode()))
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, endpoint, strings.NewReader(body.Encode())) //nolint:gosec // G704: endpoint is an operator-configured OIDC URL, not request-derived
 	if err != nil {
 		return nil, fmt.Errorf("oidc exchange: build request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	resp, err := c.http.Do(req)
+	resp, err := c.http.Do(req) //nolint:gosec // G704: request targets the operator-configured OIDC endpoint, not request-derived input
 	if err != nil {
 		return nil, fmt.Errorf("oidc exchange: %w", err)
 	}
